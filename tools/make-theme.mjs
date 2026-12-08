@@ -75,7 +75,7 @@ const wrap = (inner, extra = '') => `<?php\n/**\n * ${extra}\n * Сгенери�
     setup: programItem,
   });
   loop([...d.querySelectorAll('section.case-studies .card.case-study-card')], {
-    query: "$q = new WP_Query( array( 'post_type' => 'case_study', 'posts_per_page' => 9 ) );",
+    query: "$q = new WP_Query( array( 'post_type' => 'case_study', 'posts_per_page' => 9, 'orderby' => array( 'menu_order' => 'ASC', 'date' => 'DESC' ) ) );",
     setup: caseCard,
   });
   templates['front-page.php'] = wrap(html(d), 'Главная страница.');
@@ -112,7 +112,7 @@ const wrap = (inner, extra = '') => `<?php\n/**\n * ${extra}\n * Сгенери�
   const d = dom(body('pages/cases.html'));
   links(d);
   loop([...d.querySelectorAll('.shelf > .card')], {
-    query: "$q = new WP_Query( array( 'post_type' => 'case_study', 'posts_per_page' => -1 ) );",
+    query: "$q = new WP_Query( array( 'post_type' => 'case_study', 'posts_per_page' => -1, 'orderby' => array( 'menu_order' => 'ASC', 'date' => 'DESC' ) ) );",
     setup: (card) => {
       card.removeAttribute('disabled');
       card.querySelector('.comingsoon')?.remove();
@@ -124,7 +124,7 @@ const wrap = (inner, extra = '') => `<?php\n/**\n * ${extra}\n * Сгенери�
     },
   });
   loop([...d.querySelectorAll('.spines > .spine-wrapper')], {
-    query: "$q = new WP_Query( array( 'post_type' => 'case_study', 'posts_per_page' => -1 ) );",
+    query: "$q = new WP_Query( array( 'post_type' => 'case_study', 'posts_per_page' => -1, 'orderby' => array( 'menu_order' => 'ASC', 'date' => 'DESC' ) ) );",
     setup: (w) => {
       w.setAttribute('disabled', 'false');
       w.setAttribute('style', P(`--color: <?php echo esc_attr( ruban_meta( 'spine_color', '#c8bba5' ) ); ?>; --contrastColor: <?php echo esc_attr( ruban_meta( 'spine_text_color', '#000' ) ); ?>; --index: <?php echo (int) $i; ?>; --spine-width-mobile: <?php echo esc_attr( ruban_spine_width( $i, true ) ); ?>; --spine-height-mobile: 5rem; --spine-width: <?php echo esc_attr( ruban_spine_width( $i ) ); ?>; --spine-height: 7rem; --spine-radius: 2px;`));
@@ -146,14 +146,30 @@ const wrap = (inner, extra = '') => `<?php\n/**\n * ${extra}\n * Сгенери�
   d.querySelector('hgroup .excerpt').textContent = esc('get_the_excerpt()');
   const fill = d.querySelector('section.story .text-scroll-fill span');
   if (fill) fill.textContent = esc('ruban_intro( get_the_content(), 220 )');
+  // Блок Program / Industry / Stage: из произвольных полей case_program, case_industry, case_stage
+  const metaDivs = [...d.querySelectorAll('section.meta dl > div')];
+  for (const div of metaDivs) {
+    const label = div.querySelector('dt').textContent.trim();
+    const dd = div.querySelector('dd');
+    if (label === 'Program') {
+      const ul = dd.querySelector('ul');
+      const liClass = ul.querySelector('li').getAttribute('class') || '';
+      const aClass = ul.querySelector('a').getAttribute('class') || '';
+      ul.innerHTML = P(`<?php foreach ( ruban_case_programs() as $prog ) : ?><li class="${liClass}"><a href="<?php echo esc_url( $prog['url'] ); ?>" class="${aClass}"><?php echo esc_html( $prog['title'] ); ?></a></li><?php endforeach; ?>`);
+    } else if (label === 'Industry') {
+      dd.textContent = esc("ruban_meta( 'case_industry' )");
+    } else if (label === 'Stage') {
+      dd.textContent = esc("ruban_meta( 'case_stage' )");
+    }
+  }
   const storyBody = d.querySelector('dialog.storysheet .storysheet__body');
   if (storyBody) storyBody.innerHTML = P('<?php the_content(); ?>');
   loop([...d.querySelectorAll('.flipbook .slide')], {
-    query: "$q = new WP_Query( array( 'post_type' => 'case_study', 'posts_per_page' => 5, 'post__not_in' => array( get_the_ID() ) ) );",
+    query: "$q = new WP_Query( array( 'post_type' => 'case_study', 'posts_per_page' => 5, 'orderby' => array( 'menu_order' => 'ASC', 'date' => 'DESC' ), 'post__not_in' => array( get_the_ID() ) ) );",
     setup: (s) => { const a = s.querySelector('a'); a.setAttribute('href', url('get_permalink()')); a.querySelector('p').textContent = esc('get_the_title()'); },
   });
   loop([...d.querySelectorAll('.flipbook .stack .card')], {
-    query: "$q = new WP_Query( array( 'post_type' => 'case_study', 'posts_per_page' => 5, 'post__not_in' => array( get_the_ID() ) ) );",
+    query: "$q = new WP_Query( array( 'post_type' => 'case_study', 'posts_per_page' => 5, 'orderby' => array( 'menu_order' => 'ASC', 'date' => 'DESC' ), 'post__not_in' => array( get_the_ID() ) ) );",
     setup: (c) => { c.removeAttribute('style'); c.querySelector('.card__title').textContent = esc('get_the_title()'); const ph = c.querySelector('.ph'); if (ph) thumb(ph); },
   });
   templates['single-case_study.php'] = wrap(`<?php the_post(); ?>\n${html(d)}`, 'Страница кейса. Заголовок, подзаголовок (отрывок), полный текст (содержимое) из админки; галерея, Impact, Press пока статичные.');

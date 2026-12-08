@@ -40,8 +40,8 @@ add_action( 'init', function () {
 		'show_in_rest' => true,
 	) );
 
-	// Поля «корешка» кейса для вида Spines (видны в панели «Произвольные поля»)
-	foreach ( array( 'spine_color', 'spine_text_color', 'spine_width', 'spine_width_mobile' ) as $key ) {
+	// Поля кейса (панель «Произвольные поля»): корешок для вида Spines и блок Program / Industry / Stage
+	foreach ( array( 'spine_color', 'spine_text_color', 'spine_width', 'spine_width_mobile', 'case_program', 'case_industry', 'case_stage' ) as $key ) {
 		register_post_meta( 'case_study', $key, array( 'type' => 'string', 'single' => true, 'show_in_rest' => true ) );
 	}
 } );

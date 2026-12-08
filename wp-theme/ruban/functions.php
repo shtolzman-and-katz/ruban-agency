@@ -9,6 +9,7 @@ define( 'RUBAN_VERSION', '0.1.0' );
 
 require_once __DIR__ . '/inc/post-types.php';
 require_once __DIR__ . '/inc/setup.php';
+require_once __DIR__ . '/inc/demo-cases.php';
 
 /* ---------------------------------------------------------------------------
  * Поддержка возможностей WordPress
@@ -130,3 +131,18 @@ add_filter( 'document_title_parts', function ( $parts ) {
 	}
 	return $parts;
 } );
+
+// Программы кейса: поле case_program, названия через запятую. Если программа с таким
+// названием есть, ссылка ведёт на неё, иначе на список программ.
+function ruban_case_programs(): array {
+	$raw = ruban_meta( 'case_program' );
+	$out = array();
+	foreach ( array_filter( array_map( 'trim', explode( ',', $raw ) ) ) as $title ) {
+		$found = get_posts( array( 'post_type' => 'program', 'title' => $title, 'numberposts' => 1, 'post_status' => 'publish' ) );
+		$out[] = array(
+			'title' => $title,
+			'url'   => $found ? get_permalink( $found[0] ) : get_post_type_archive_link( 'program' ),
+		);
+	}
+	return $out;
+}
