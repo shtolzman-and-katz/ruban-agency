@@ -13,6 +13,8 @@
 | `wp-theme/ruban/` | Тема WordPress, её выкладываем на хостинг |
 | `tools/make-theme.mjs` | Генератор шаблонов темы из `static/src` |
 | `.github/workflows/deploy.yml` | Автодеплой темы на рег.ру при пуше в `main` |
+| `AGENTS.md` | Правила проекта для Codex и других ИИ-агентов |
+| `docs/ДЛЯ-ВАСИ.md` | Как запустить сайт у себя через Codex |
 
 ## Страницы
 
