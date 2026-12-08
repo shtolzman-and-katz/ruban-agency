@@ -2859,6 +2859,10 @@ ul.underline-last-child .program.c-programs-list:after {
       0.5s opacity ease;
   }
 }
+/* Вход в список извне: плашка встаёт на строку без пролёта, анимируется только прозрачность (main.js, раздел 15) */
+ul.c-programs-list.thumb-jump:before {
+  transition: 0.5s opacity ease;
+}
 .program.c-programs-list {
   position: relative;
   transition: 0.25s opacity var(--ease-out-cubic);

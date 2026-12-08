@@ -9,7 +9,7 @@ define( 'RUBAN_VERSION', '0.1.0' );
 
 require_once __DIR__ . '/inc/post-types.php';
 require_once __DIR__ . '/inc/setup.php';
-require_once __DIR__ . '/inc/demo-cases.php';
+require_once __DIR__ . '/inc/cases.php';
 require_once __DIR__ . '/inc/ru-content.php';
 
 /* ---------------------------------------------------------------------------
@@ -152,3 +152,27 @@ function ruban_case_programs(): array {
 add_filter( 'locale', function ( $locale ) {
 	return is_admin() ? $locale : 'ru_RU';
 } );
+
+// Команда кейса: поле case_team, по строке на роль: «Роль: Имя, Имя»
+function ruban_case_team(): array {
+	$out = array();
+	foreach ( preg_split( '/\R/u', ruban_meta( 'case_team' ) ) as $line ) {
+		$parts = array_map( 'trim', explode( ':', $line, 2 ) );
+		if ( 2 === count( $parts ) && '' !== $parts[0] ) {
+			$out[] = array( 'role' => $parts[0], 'names' => array_filter( array_map( 'trim', explode( ',', $parts[1] ) ) ) );
+		}
+	}
+	return $out;
+}
+
+// Результаты кейса: поле case_results, по строке на карточку: «Цифра | Заголовок | Пояснение»
+function ruban_case_results(): array {
+	$out = array();
+	foreach ( preg_split( '/\R/u', ruban_meta( 'case_results' ) ) as $line ) {
+		$parts = array_map( 'trim', explode( '|', $line ) );
+		if ( '' !== $parts[0] ) {
+			$out[] = array( 'value' => $parts[0], 'title' => $parts[1] ?? '', 'text' => $parts[2] ?? '' );
+		}
+	}
+	return $out;
+}

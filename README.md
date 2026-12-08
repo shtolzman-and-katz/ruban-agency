@@ -23,8 +23,8 @@
 | `/` | главная | `/` |
 | `/programs/` | все услуги | `/programs` |
 | `/programs/brand-refresh/` | услуга | `/programs/brand-refresh` |
-| `/case-studies/` | все кейсы (Shelf / Spines) | `/case-studies` |
-| `/case-studies/redwingshoes/` | кейс | `/case-studies/redwingshoes` |
+| `/case-studies/` | все кейсы (Полка / Корешки) | `/case-studies` |
+| `/case-studies/golos-domokratiya/` | кейс | `/case-studies/redwingshoes` |
 | `/news/` | все новости | `/arts-culture` |
 | `/news/red-hot-x-collins/` | новость (шторка поверх списка) | `/story/red-hot-x-collins` |
 | `/contacts/` | контакты | нет, собрана из компонентов |
@@ -48,7 +48,12 @@ npm run wp         # WordPress с темой: http://localhost:8881 (админ�
 
 - **Программы** и **Кейсы** — отдельные типы записей. Новости — обычные записи, разделы на странице новостей = рубрики.
 - Из админки берутся заголовок, подзаголовок (поле «Отрывок»), текст, миниатюра. Остальные блоки шаблонов (Impact, Features, галерея, Press) пока статичные, их выносим в поля на этапе наполнения.
-- Цвет «корешка» кейса в виде Spines: произвольные поля `spine_color`, `spine_text_color`.
+- Кейсы: 6 работ с shik.agency, исходные данные в `wp-theme/ruban/inc/cases.json`. Тема создаёт их один раз, дальше они правятся в админке.
+- Поля кейса (панель «Произвольные поля»):
+  - `case_program`, `case_industry`, `case_stage`: блок «Программа / Отрасль / Стадия», пустое поле не выводится;
+  - `case_team`: команда, по строке на роль, `Роль: Имя, Имя`;
+  - `case_results`: карточки «Результаты», по строке на карточку, `Цифра | Заголовок | Пояснение`; пустое поле скрывает блок;
+  - `spine_color`, `spine_text_color`: цвет корешка в виде «Корешки».
 - При активации тема создаёт страницы (Home, Arts & Culture, Contacts, Privacy Policy, Personal Data Processing Policy), включает ЧПУ `/news/%postname%/` и добавляет демо-записи.
 - Форма заявки: поставить Contact Form 7 + Flamingo (заявки хранятся в админке), ID формы записать в опцию `ruban_cf7_id`. Без неё выводится статичная форма-заглушка.
 

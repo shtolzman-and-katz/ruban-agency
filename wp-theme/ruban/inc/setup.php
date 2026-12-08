@@ -68,17 +68,7 @@ function ruban_setup(): void {
 			wp_insert_post( array( 'post_type' => 'program', 'post_status' => 'publish', 'post_title' => $p[0], 'post_name' => $p[1], 'post_excerpt' => $p[2], 'post_content' => $p[3], 'menu_order' => $i ) );
 		}
 	}
-	if ( ! get_posts( array( 'post_type' => 'case_study', 'numberposts' => 1, 'post_status' => 'any' ) ) ) {
-		wp_insert_post( array(
-			'post_type'    => 'case_study',
-			'post_status'  => 'publish',
-			'post_title'   => 'Red Wing Shoes',
-			'post_name'    => 'redwingshoes',
-			'post_excerpt' => 'Премиальность, доказанная ремеслом.',
-			'post_content' => '<p>Red Wing Shoes основана в 1905 году и входит в число редких американских брендов, которые носят и в заводских цехах, и на подиумах. Соответствует нормам OSHA на бетонных работах. Желанна в коллаборациях с Louis Vuitton.</p><p>Со временем эта двойная привлекательность стала проблемой.</p>',
-			'meta_input'   => array( 'spine_color' => '#a3adbd', 'spine_text_color' => '#fff' ),
-		) );
-	}
+	// Кейсы создаёт inc/cases.php
 	if ( ! get_posts( array( 'post_type' => 'post', 'name' => 'red-hot-x-collins', 'numberposts' => 1 ) ) ) {
 		$cat = wp_insert_term( 'Коллаборации', 'category', array( 'description' => 'Создаём новые взгляды вместе с институциями культуры', 'slug' => 'collaborations' ) );
 		wp_insert_post( array(

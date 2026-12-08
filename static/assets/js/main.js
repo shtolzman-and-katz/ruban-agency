@@ -467,5 +467,29 @@
     });
   });
 
+  /* ------------------------------------------------------------------------
+     15. Списки программ: плашка подсветки следует за курсором.
+     Плашка привязана (CSS anchor) к строке с классом .hover. Класс переезжает на строку
+     под курсором и остаётся на ней после ухода курсора: плашка гаснет на месте.
+     При входе в список извне плашка встаёт на строку сразу, без пролёта.
+     ------------------------------------------------------------------------ */
+  $$('ul.c-programs-list').forEach((ul) => {
+    let inside = false;
+    ul.addEventListener('pointerleave', () => { inside = false; });
+    $$('li.program', ul).forEach((li) => {
+      const activate = () => {
+        if (li.classList.contains('hover')) { inside = true; return; }
+        const jump = !inside;
+        if (jump) ul.classList.add('thumb-jump');
+        $$('li.hover', ul).forEach((el) => el.classList.toggle('hover', false));
+        li.classList.add('hover');
+        inside = true;
+        if (jump) requestAnimationFrame(() => requestAnimationFrame(() => ul.classList.toggle('thumb-jump', false)));
+      };
+      li.addEventListener('pointerenter', activate);
+      li.addEventListener('focusin', activate);
+    });
+  });
+
   requestScroll();
 })();

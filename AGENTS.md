@@ -22,6 +22,7 @@ npm run serve   # прототип: http://localhost:4321
 - `wp-theme/ruban/*.php` (кроме `functions.php`, `404.php` и папки `inc/`) генерируются командой `npm run theme` из `static/src`. Правь исходники в `static/src` и `tools/make-theme.mjs`, потом запускай `npm run theme`. Ручные правки в сгенерированных PHP-файлах пропадут при следующей генерации.
 - `wp-theme/ruban/inc/` — типы записей, первичная настройка, демо-контент. Правится вручную.
 - `tools/i18n/ru.mjs` — словарь перевода текстов.
+- `wp-theme/ruban/inc/cases.json` — кейсы. `node tools/apply-cases.mjs` переносит их в статичный прототип.
 
 После изменений: `npm run build && npm run theme`, затем открыть страницу в браузере и проверить, что нет ошибок в консоли.
 

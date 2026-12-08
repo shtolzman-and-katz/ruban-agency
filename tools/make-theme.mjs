@@ -156,14 +156,39 @@ const wrap = (inner, extra = '') => `<?php\n/**\n * ${extra}\n * Сгенери�
       const liClass = ul.querySelector('li').getAttribute('class') || '';
       const aClass = ul.querySelector('a').getAttribute('class') || '';
       ul.innerHTML = P(`<?php foreach ( ruban_case_programs() as $prog ) : ?><li class="${liClass}"><a href="<?php echo esc_url( $prog['url'] ); ?>" class="${aClass}"><?php echo esc_html( $prog['title'] ); ?></a></li><?php endforeach; ?>`);
-    } else if (label === 'Отрасль') {
-      dd.textContent = esc("ruban_meta( 'case_industry' )");
-    } else if (label === 'Стадия') {
-      dd.textContent = esc("ruban_meta( 'case_stage' )");
+      div.before(P('<?php if ( ruban_case_programs() ) : ?>'));
+      div.after(P('<?php endif; ?>'));
+    } else if (label === 'Отрасль' || label === 'Стадия') {
+      const key = label === 'Отрасль' ? 'case_industry' : 'case_stage';
+      dd.textContent = esc(`ruban_meta( '${key}' )`);
+      // Пустое поле: строка не выводится
+      div.before(P(`<?php if ( ruban_meta( '${key}' ) ) : ?>`));
+      div.after(P('<?php endif; ?>'));
     }
   }
   const storyBody = d.querySelector('dialog.storysheet .storysheet__body');
   if (storyBody) storyBody.innerHTML = P('<?php the_content(); ?>');
+  // Команда проекта: поле case_team («Роль: Имя, Имя»)
+  const credits = d.querySelector('.storysheet__credits');
+  if (credits) {
+    const row = credits.querySelector(':scope > div');
+    const [dtC, ddC, spanC] = [row.querySelector('dt'), row.querySelector('dd'), row.querySelector('dd span')].map((e) => e.getAttribute('class') || '');
+    credits.innerHTML = P(`<?php foreach ( ruban_case_team() as $row ) : ?><div class="${row.getAttribute('class') || ''}"><dt class="${dtC}"><?php echo esc_html( $row['role'] ); ?></dt><dd class="${ddC}"><?php foreach ( $row['names'] as $name ) : ?><span class="${spanC}"><?php echo esc_html( $name ); ?></span><?php endforeach; ?></dd></div><?php endforeach; ?>`);
+  }
+  // Результаты: поле case_results («Цифра | Заголовок | Пояснение»). Пустое поле: блок не выводится
+  const impact = d.querySelector('section.impact');
+  if (impact) {
+    const cards = [...impact.querySelectorAll('article.impact-card')];
+    const tpl = cards[0];
+    cards.slice(1).forEach((c) => c.remove());
+    tpl.querySelector('.impact-card__impact p').textContent = esc("$res['value']");
+    tpl.querySelector('.impact-card__title').textContent = esc("$res['title']");
+    tpl.querySelector('.impact-card__excerpt').textContent = esc("$res['text']");
+    tpl.before(P('<?php foreach ( ruban_case_results() as $res ) : ?>'));
+    tpl.after(P('<?php endforeach; ?>'));
+    impact.before(P('<?php if ( ruban_case_results() ) : ?>'));
+    impact.after(P('<?php endif; ?>'));
+  }
   loop([...d.querySelectorAll('.flipbook .slide')], {
     query: "$q = new WP_Query( array( 'post_type' => 'case_study', 'posts_per_page' => 5, 'orderby' => array( 'menu_order' => 'ASC', 'date' => 'DESC' ), 'post__not_in' => array( get_the_ID() ) ) );",
     setup: (s) => { const a = s.querySelector('a'); a.setAttribute('href', url('get_permalink()')); a.querySelector('p').textContent = esc('get_the_title()'); },
