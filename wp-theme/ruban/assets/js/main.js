@@ -462,7 +462,7 @@
         f.setAttribute('aria-invalid', String(bad));
         if (bad) ok = false;
       });
-      if (status) status.textContent = ok ? 'Thank you! We will get back to you within one business day.' : 'Please fill in the required fields.';
+      if (status) status.textContent = ok ? 'Спасибо! Ответим в течение одного рабочего дня.' : 'Заполните обязательные поля.';
       if (ok) form.reset();
     });
   });

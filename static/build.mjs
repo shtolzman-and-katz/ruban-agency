@@ -18,7 +18,7 @@ const partial = (name) => fs.readFileSync(path.join(SRC, 'partials', `${name}.ht
 
 function page({ title, theme, body, mark }) {
   return `<!doctype html>
-<html lang="en" data-theme="${theme}" style="${THEMES[theme]}">
+<html lang="ru" data-theme="${theme}" style="${THEMES[theme]}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

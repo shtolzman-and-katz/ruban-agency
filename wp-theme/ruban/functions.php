@@ -10,6 +10,7 @@ define( 'RUBAN_VERSION', '0.1.0' );
 require_once __DIR__ . '/inc/post-types.php';
 require_once __DIR__ . '/inc/setup.php';
 require_once __DIR__ . '/inc/demo-cases.php';
+require_once __DIR__ . '/inc/ru-content.php';
 
 /* ---------------------------------------------------------------------------
  * Поддержка возможностей WordPress
@@ -122,12 +123,12 @@ function ruban_intro( string $content, int $chars = 220 ): string {
 	return rtrim( mb_substr( $text, 0, $chars ) ) . '...';
 }
 
-// Заголовки архивов во вкладке браузера (в админке типы записей подписаны по-русски)
+// Заголовки архивов во вкладке браузера
 add_filter( 'document_title_parts', function ( $parts ) {
 	if ( is_post_type_archive( 'program' ) ) {
-		$parts['title'] = 'Programs';
+		$parts['title'] = 'Программы';
 	} elseif ( is_post_type_archive( 'case_study' ) ) {
-		$parts['title'] = 'Case Studies';
+		$parts['title'] = 'Кейсы';
 	}
 	return $parts;
 } );
@@ -146,3 +147,8 @@ function ruban_case_programs(): array {
 	}
 	return $out;
 }
+
+// Сайт на русском: lang="ru-RU" и русские даты на фронте, даже если языковой пакет WordPress не установлен.
+add_filter( 'locale', function ( $locale ) {
+	return is_admin() ? $locale : 'ru_RU';
+} );

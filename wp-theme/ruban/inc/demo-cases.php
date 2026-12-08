@@ -14,9 +14,9 @@ add_action( 'init', function () {
 	// Поля для уже созданного кейса Red Wing, чтобы блок Program / Industry / Stage был заполнен
 	$redwing = get_page_by_path( 'redwingshoes', OBJECT, 'case_study' );
 	if ( $redwing ) {
-		update_post_meta( $redwing->ID, 'case_program', 'Premiumization, Brand Refresh' );
-		update_post_meta( $redwing->ID, 'case_industry', 'Footwear' );
-		update_post_meta( $redwing->ID, 'case_stage', 'Enterprise' );
+		update_post_meta( $redwing->ID, 'case_program', 'Премиализация, Обновление бренда' );
+		update_post_meta( $redwing->ID, 'case_industry', 'Обувь' );
+		update_post_meta( $redwing->ID, 'case_stage', 'Крупный бизнес' );
 	}
 
 	$cases = array(
@@ -24,7 +24,7 @@ add_action( 'init', function () {
 			'title'   => 'Кейс 1 — Пекарня (заглушка)',
 			'slug'    => 'demo-bakery',
 			'excerpt' => 'Как сеть пекарен стала поводом пройти лишний квартал.',
-			'meta'    => array( 'case_program' => 'Brand Refresh', 'case_industry' => 'Еда и рестораны', 'case_stage' => 'Рост', 'spine_color' => '#e8c07d', 'spine_text_color' => '#140700' ),
+			'meta'    => array( 'case_program' => 'Обновление бренда', 'case_industry' => 'Еда и рестораны', 'case_stage' => 'Рост', 'spine_color' => '#e8c07d', 'spine_text_color' => '#140700' ),
 			'content' => array(
 				'Сеть пекарен работает в городе двенадцать лет: 40 точек, свой цех, постоянные гости. Здесь будет вводный абзац о клиенте, его рынке и о том, с чем он пришёл в агентство.',
 				'Проблема. Конкуренты открывались рядом и копировали ассортимент. Гости переставали различать бренды, средний чек стоял на месте третий год. Здесь описываем задачу бизнеса языком цифр: доля рынка, выручка, частота визитов.',
@@ -37,7 +37,7 @@ add_action( 'init', function () {
 			'title'   => 'Кейс 2 — Девелопер (заглушка)',
 			'slug'    => 'demo-developer',
 			'excerpt' => 'Жилой квартал, который продаёт образ жизни раньше, чем стены.',
-			'meta'    => array( 'case_program' => 'Reposition', 'case_industry' => 'Недвижимость', 'case_stage' => 'Запуск', 'spine_color' => '#2f3e46', 'spine_text_color' => '#ffffff' ),
+			'meta'    => array( 'case_program' => 'Репозиционирование', 'case_industry' => 'Недвижимость', 'case_stage' => 'Запуск', 'spine_color' => '#2f3e46', 'spine_text_color' => '#ffffff' ),
 			'content' => array(
 				'Региональный девелопер выходил с первым проектом бизнес-класса. Здесь будет абзац о клиенте, участке и конкурентном окружении.',
 				'Проблема. Покупатели воспринимали компанию как застройщика доступного жилья, и цена квадратного метра упиралась в этот образ. Здесь описываем разрыв между продуктом и восприятием.',
@@ -50,7 +50,7 @@ add_action( 'init', function () {
 			'title'   => 'Кейс 3 — Производитель воды (заглушка)',
 			'slug'    => 'demo-water',
 			'excerpt' => 'Премиальная линейка для полки, где всё решает цена.',
-			'meta'    => array( 'case_program' => 'Expansion', 'case_industry' => 'FMCG', 'case_stage' => 'Зрелость', 'spine_color' => '#9fc4d8', 'spine_text_color' => '#140700' ),
+			'meta'    => array( 'case_program' => 'Экспансия', 'case_industry' => 'FMCG', 'case_stage' => 'Зрелость', 'spine_color' => '#9fc4d8', 'spine_text_color' => '#140700' ),
 			'content' => array(
 				'Производитель питьевой воды с источником в горах продавал продукт в среднем ценовом сегменте. Здесь будет абзац о компании и её позиции на рынке.',
 				'Проблема. Сети ставили бренд рядом с дешёвыми аналогами, маржа падала. Компании нужна была линейка, способная выйти в HoReCa и премиальную розницу.',
@@ -63,7 +63,7 @@ add_action( 'init', function () {
 			'title'   => 'Кейс 4 — Финтех-сервис (заглушка)',
 			'slug'    => 'demo-fintech',
 			'excerpt' => 'Сервис для малого бизнеса, которому доверяют с первого экрана.',
-			'meta'    => array( 'case_program' => 'Turnaround', 'case_industry' => 'Финансы, технологии', 'case_stage' => 'Масштабирование', 'spine_color' => '#5239f5', 'spine_text_color' => '#ffffff' ),
+			'meta'    => array( 'case_program' => 'Разворот', 'case_industry' => 'Финансы, технологии', 'case_stage' => 'Масштабирование', 'spine_color' => '#5239f5', 'spine_text_color' => '#ffffff' ),
 			'content' => array(
 				'Финтех-сервис помогает предпринимателям вести бухгалтерию и платежи. Здесь будет абзац о продукте, аудитории и стадии компании.',
 				'Проблема. Пользователи регистрировались, но уходили до первого платежа: бренд выглядел как очередной стартап, деньги ему доверять не хотелось.',

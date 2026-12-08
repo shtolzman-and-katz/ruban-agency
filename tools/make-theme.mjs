@@ -151,14 +151,14 @@ const wrap = (inner, extra = '') => `<?php\n/**\n * ${extra}\n * Сгенери�
   for (const div of metaDivs) {
     const label = div.querySelector('dt').textContent.trim();
     const dd = div.querySelector('dd');
-    if (label === 'Program') {
+    if (label === 'Программа') {
       const ul = dd.querySelector('ul');
       const liClass = ul.querySelector('li').getAttribute('class') || '';
       const aClass = ul.querySelector('a').getAttribute('class') || '';
       ul.innerHTML = P(`<?php foreach ( ruban_case_programs() as $prog ) : ?><li class="${liClass}"><a href="<?php echo esc_url( $prog['url'] ); ?>" class="${aClass}"><?php echo esc_html( $prog['title'] ); ?></a></li><?php endforeach; ?>`);
-    } else if (label === 'Industry') {
+    } else if (label === 'Отрасль') {
       dd.textContent = esc("ruban_meta( 'case_industry' )");
-    } else if (label === 'Stage') {
+    } else if (label === 'Стадия') {
       dd.textContent = esc("ruban_meta( 'case_stage' )");
     }
   }
