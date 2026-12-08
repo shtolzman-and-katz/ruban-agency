@@ -10,7 +10,7 @@ get_header();
   <div class="program-page__hero c-program-page">
     <header class="hero c-program-page c-hero">
       <div class="hero__head c-hero">
-        <small class="text-title-sm c-hero">Legal</small>
+        <small class="text-title-sm c-hero">Документы</small>
         <hgroup class="head head--default c-hero c-head">
           <h1 class="title text-xl c-head"><?php echo esc_html( get_the_title() ); ?></h1>
           <p class="excerpt text-title-sm c-head"><?php echo esc_html( get_the_excerpt() ); ?></p>

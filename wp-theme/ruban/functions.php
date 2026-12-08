@@ -10,7 +10,6 @@ define( 'RUBAN_VERSION', '0.1.0' );
 require_once __DIR__ . '/inc/post-types.php';
 require_once __DIR__ . '/inc/setup.php';
 require_once __DIR__ . '/inc/cases.php';
-require_once __DIR__ . '/inc/ru-content.php';
 
 /* ---------------------------------------------------------------------------
  * Поддержка возможностей WordPress
@@ -175,4 +174,48 @@ function ruban_case_results(): array {
 		}
 	}
 	return $out;
+}
+
+/* ---------------------------------------------------------------------------
+ * Картинки кейса.
+ * Если в поле case_gallery перечислены ID картинок из медиатеки (через запятую), берутся они.
+ * Иначе картинки из темы: assets/img/cases/<slug>/, список и размеры в inc/cases.json.
+ * Каждая картинка: url, w, h, full (во всю ширину в шторке галереи).
+ * ------------------------------------------------------------------------- */
+function ruban_case_images( ?int $post_id = null ): array {
+	$post_id = $post_id ?: get_the_ID();
+	$ids     = array_filter( array_map( 'absint', explode( ',', (string) get_post_meta( $post_id, 'case_gallery', true ) ) ) );
+	if ( $ids ) {
+		$out = array();
+		foreach ( $ids as $id ) {
+			$src = wp_get_attachment_image_src( $id, 'large' );
+			if ( $src ) {
+				$out[] = array( 'url' => $src[0], 'w' => (int) $src[1], 'h' => (int) $src[2], 'full' => $src[1] >= $src[2] );
+			}
+		}
+		return $out;
+	}
+	static $json = null;
+	if ( null === $json ) {
+		$json = array();
+		foreach ( (array) json_decode( (string) file_get_contents( __DIR__ . '/inc/cases.json' ), true ) as $c ) {
+			$json[ $c['slug'] ] = $c['images'] ?? array();
+		}
+	}
+	$slug = get_post_field( 'post_name', $post_id );
+	$base = get_template_directory_uri() . '/assets/img/cases/' . $slug . '/';
+	return array_map(
+		fn( $i ) => array( 'url' => $base . $i['file'], 'w' => (int) $i['w'], 'h' => (int) $i['h'], 'full' => ! empty( $i['full'] ) ),
+		$json[ $slug ] ?? array()
+	);
+}
+
+// Обложка кейса: миниатюра записи, иначе первая картинка галереи
+function ruban_case_cover( ?int $post_id = null ): string {
+	$post_id = $post_id ?: get_the_ID();
+	if ( has_post_thumbnail( $post_id ) ) {
+		return (string) get_the_post_thumbnail_url( $post_id, 'large' );
+	}
+	$imgs = ruban_case_images( $post_id );
+	return $imgs ? $imgs[0]['url'] : '';
 }

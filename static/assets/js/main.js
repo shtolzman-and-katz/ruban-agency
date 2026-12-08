@@ -406,50 +406,6 @@
   });
 
   /* ------------------------------------------------------------------------
-     13. Все кейсы: переключатель Shelf / Spines, поиск, панель прячется у подвала
-     ------------------------------------------------------------------------ */
-  const casesPage = $('.case-studies-page');
-  if (casesPage) {
-    const controls = $('.controls', casesPage);
-    const toggle = $('.toggle', casesPage);
-    const shelf = $('.shelf', casesPage);
-    const spines = $('.spines', casesPage);
-    const setView = (v) => {
-      // display вместо hidden: у .shelf/.spines свой display в CSS, он перебивает [hidden]
-      if (shelf) { shelf.hidden = false; shelf.style.display = v === 'shelf' ? '' : 'none'; }
-      if (spines) { spines.hidden = false; spines.style.display = v === 'spines' ? '' : 'none'; }
-      casesPage.setAttribute('data-view', v);
-      requestScroll();
-    };
-    $$('input[name="view"]', casesPage).forEach((r) => r.addEventListener('change', () => setView(r.value)));
-    setView(($('input[name="view"]:checked', casesPage) || {}).value || 'shelf');
-    if (toggle) toggle.setAttribute('collapsed', 'false');
-
-    // Поиск по названиям кейсов: неподходящие карточки гаснут (inactive)
-    const search = $('.search', casesPage);
-    if (search) {
-      const input = $('input', search);
-      const items = () => $$('.shelf > *, .spines > *', casesPage);
-      search.addEventListener('click', (e) => {
-        if (search.getAttribute('collapsed') !== 'false') { search.setAttribute('collapsed', 'false'); if (toggle) toggle.setAttribute('collapsed', 'true'); input && input.focus(); e.preventDefault(); }
-      });
-      const closeBtn = $('.search__closeBtn', search);
-      closeBtn && closeBtn.addEventListener('click', (e) => {
-        e.stopPropagation(); search.setAttribute('collapsed', 'true'); if (toggle) toggle.setAttribute('collapsed', 'false');
-        if (input) input.value = ''; items().forEach((i) => i.removeAttribute('inactive'));
-      });
-      input && input.addEventListener('input', () => {
-        const q = input.value.trim().toLowerCase();
-        items().forEach((i) => i.setAttribute('inactive', String(!!q && !i.textContent.toLowerCase().includes(q))));
-      });
-      const form = $('form', search); form && form.addEventListener('submit', (e) => e.preventDefault());
-    }
-
-    const footer = $('footer');
-    if (controls && footer) onScrollFns.push(() => controls.setAttribute('invisible', String(footer.getBoundingClientRect().top < vh() * 0.9)));
-  }
-
-  /* ------------------------------------------------------------------------
      14. Форма заявки (контакты). В WordPress её заменит форма плагина.
      ------------------------------------------------------------------------ */
   $$('.contact-form').forEach((form) => {
@@ -469,26 +425,33 @@
 
   /* ------------------------------------------------------------------------
      15. Списки программ: плашка подсветки следует за курсором.
-     Плашка привязана (CSS anchor) к строке с классом .hover. Класс переезжает на строку
-     под курсором и остаётся на ней после ухода курсора: плашка гаснет на месте.
+     Плашка — ul::before. Её положение и высоту задают переменные --thumb-y и --thumb-h
+     по строке под курсором. После ухода курсора плашка гаснет на месте.
      При входе в список извне плашка встаёт на строку сразу, без пролёта.
      ------------------------------------------------------------------------ */
   $$('ul.c-programs-list').forEach((ul) => {
     let inside = false;
+    let current = null;
+    const place = (li) => {
+      ul.style.setProperty('--thumb-y', `${li.offsetTop}px`);
+      ul.style.setProperty('--thumb-h', `${li.offsetHeight}px`);
+    };
     ul.addEventListener('pointerleave', () => { inside = false; });
     $$('li.program', ul).forEach((li) => {
+      li.classList.toggle('hover', false);
       const activate = () => {
-        if (li.classList.contains('hover')) { inside = true; return; }
         const jump = !inside;
-        if (jump) ul.classList.add('thumb-jump');
-        $$('li.hover', ul).forEach((el) => el.classList.toggle('hover', false));
-        li.classList.add('hover');
         inside = true;
+        if (li === current && !jump) return;
+        current = li;
+        if (jump) ul.classList.add('thumb-jump');
+        place(li);
         if (jump) requestAnimationFrame(() => requestAnimationFrame(() => ul.classList.toggle('thumb-jump', false)));
       };
       li.addEventListener('pointerenter', activate);
       li.addEventListener('focusin', activate);
     });
+    addEventListener('resize', () => { if (current) place(current); });
   });
 
   requestScroll();

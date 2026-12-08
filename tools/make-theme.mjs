@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { parseHTML } from 'linkedom';
+import { carouselAsset, exploreImg, sheetItem, coverImg } from './case-markup.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'static/src');
@@ -60,7 +61,18 @@ const caseCard = (card) => {
   const a = card.querySelector('a');
   a.setAttribute('href', url('get_permalink()'));
   a.querySelector('span').textContent = esc('get_the_title()');
-  const ph = card.querySelector('.ph'); if (ph) thumb(ph);
+  const cov = card.querySelector('.card__cover');
+  if (cov) cov.replaceWith(caseCover('card__cover c-case-card'));
+};
+// Обложка кейса: миниатюра или первая картинка галереи, иначе серая плашка
+const caseCover = (cls) => P(`<?php $cover = ruban_case_cover(); if ( $cover ) : ?>${coverImg('<?php echo esc_url( $cover ); ?>', cls)}<?php else : ?><div class="ph ${cls}" role="img"></div><?php endif; ?>`);
+// Картинка галереи кейса в PHP-цикле: значения из $im
+const phpImage = {
+  src: "<?php echo esc_url( $im['url'] ); ?>",
+  w: "<?php echo (int) $im['w']; ?>",
+  h: "<?php echo (int) $im['h']; ?>",
+  ratio: "<?php echo esc_attr( $im['w'] / max( 1, $im['h'] ) ); ?>",
+  orientation: "<?php echo $im['w'] >= $im['h'] ? 'landscape' : 'portrait'; ?>",
 };
 
 const templates = {};
@@ -123,19 +135,7 @@ const wrap = (inner, extra = '') => `<?php\n/**\n * ${extra}\n * Сгенери�
       caseCard(card);
     },
   });
-  loop([...d.querySelectorAll('.spines > .spine-wrapper')], {
-    query: "$q = new WP_Query( array( 'post_type' => 'case_study', 'posts_per_page' => -1, 'orderby' => array( 'menu_order' => 'ASC', 'date' => 'DESC' ) ) );",
-    setup: (w) => {
-      w.setAttribute('disabled', 'false');
-      w.setAttribute('style', P(`--color: <?php echo esc_attr( ruban_meta( 'spine_color', '#c8bba5' ) ); ?>; --contrastColor: <?php echo esc_attr( ruban_meta( 'spine_text_color', '#000' ) ); ?>; --index: <?php echo (int) $i; ?>; --spine-width-mobile: <?php echo esc_attr( ruban_spine_width( $i, true ) ); ?>; --spine-height-mobile: 5rem; --spine-width: <?php echo esc_attr( ruban_spine_width( $i ) ); ?>; --spine-height: 7rem; --spine-radius: 2px;`));
-      const a = w.querySelector('a.spine');
-      a.setAttribute('href', url('get_permalink()'));
-      a.setAttribute('aria-label', P(`View project <?php echo esc_attr( get_the_title() ); ?>`));
-      a.querySelector('.comingsoon')?.remove();
-      a.querySelector('.spine__title').textContent = esc('get_the_excerpt() ?: get_the_title()');
-    },
-  });
-  templates['archive-case_study.php'] = wrap(html(d), 'Архив кейсов: /case-studies/ (виды Shelf и Spines).');
+  templates['archive-case_study.php'] = wrap(html(d), 'Архив кейсов: /case-studies/.');
 }
 
 // ---------- Кейс ----------
@@ -195,57 +195,21 @@ const wrap = (inner, extra = '') => `<?php\n/**\n * ${extra}\n * Сгенери�
   });
   loop([...d.querySelectorAll('.flipbook .stack .card')], {
     query: "$q = new WP_Query( array( 'post_type' => 'case_study', 'posts_per_page' => 5, 'orderby' => array( 'menu_order' => 'ASC', 'date' => 'DESC' ), 'post__not_in' => array( get_the_ID() ) ) );",
-    setup: (c) => { c.removeAttribute('style'); c.querySelector('.card__title').textContent = esc('get_the_title()'); const ph = c.querySelector('.ph'); if (ph) thumb(ph); },
+    setup: (c) => { c.removeAttribute('style'); c.querySelector('.card__title').textContent = esc('get_the_title()'); const box = c.querySelector('.card__cover'); if (box) box.innerHTML = caseCover('c-flipbook'); },
   });
-  templates['single-case_study.php'] = wrap(`<?php the_post(); ?>\n${html(d)}`, 'Страница кейса. Заголовок, подзаголовок (отрывок), полный текст (содержимое) из админки; галерея, Impact, Press пока статичные.');
-}
-
-// ---------- Новости: архив и статья ----------
-function newsArchive(d) {
-  const sections = [...d.querySelectorAll('section.articles')];
-  const first = sections[0];
-  sections.slice(1).forEach((s) => s.remove());
-  first.before(P("<?php foreach ( get_categories( array( 'hide_empty' => true ) ) as $cat ) : ?>"));
-  first.after(P('<?php endforeach; ?>'));
-  first.querySelector('h2').textContent = esc('$cat->name');
-  const sub = first.querySelector('hgroup p'); if (sub) sub.textContent = esc('$cat->description');
-  loop([...first.querySelectorAll('.story-card')], {
-    query: "$q = new WP_Query( array( 'cat' => $cat->term_id, 'posts_per_page' => -1 ) );",
-    setup: (c) => {
-      const a = c.querySelector('.content a');
-      a.setAttribute('href', url('get_permalink()'));
-      a.textContent = esc('get_the_title()');
-      c.querySelectorAll('.content > :not(a)').forEach((x) => x.remove());
-      const ph = c.querySelector('.ph'); if (ph) thumb(ph);
-    },
-  });
-}
-{
-  const d = dom(body('pages/news.html'));
-  links(d);
-  newsArchive(d);
-  templates['home.php'] = wrap(html(d), 'Архив новостей (страница записей): /news/. Разделы = рубрики.');
-}
-{
-  const src = body('pages/story.html');
-  const d = dom(src);
-  links(d);
-  newsArchive(d);
-  const sheet = d.querySelector('dialog.story-page');
-  sheet.removeAttribute('style');
-  const content = sheet.querySelector('.story-page__content');
-  const cover = content.querySelector('.cover .ph'); if (cover) thumb(cover, 'full');
-  const small = content.querySelector('small');
-  // всё после заголовка → содержимое записи
-  let el = content.querySelector('h1').nextSibling;
-  while (el) { const next = el.nextSibling; el.remove(); el = next; }
-  small.textContent = esc("( $c = get_the_category() ) ? $c[0]->name : ''");
-  content.querySelector('h1').textContent = esc('get_the_title()');
-  content.append(P('<?php the_content(); ?>'));
-  const sheetHtml = sheet.outerHTML;
-  sheet.remove();
-  // the_post() задаёт статью; циклы фона восстанавливают её через wp_reset_postdata()
-  templates['single.php'] = wrap(`<?php the_post(); ?>\n${html(d)}\n${sheetHtml}`, 'Статья: под шторкой список новостей, как у Collins.');
+  // Галерея: картинки из ruban_case_images(). Нет картинок — остаются серые плашки
+  {
+    const carousel = d.querySelector('section.gallery .carousel');
+    const assets = [...carousel.querySelectorAll(':scope > .asset')];
+    const phAssets = assets.map((a) => a.outerHTML).join('');
+    assets[0].before(P(`<?php $imgs = ruban_case_images(); if ( $imgs ) : foreach ( array_slice( $imgs, 0, 4 ) as $im ) : ?>${carouselAsset(phpImage)}<?php endforeach; else : ?>${phAssets}<?php endif; ?>`));
+    assets.forEach((a) => a.remove());
+    const stack = d.querySelector('.explore-gallery__stack');
+    stack.innerHTML = P(`<?php if ( $imgs ) : foreach ( array( 4, 5, 6 ) as $k ) : $im = $imgs[ $k % count( $imgs ) ]; ?>${exploreImg(phpImage)}<?php endforeach; else : ?>${stack.innerHTML}<?php endif; ?>`);
+    const sheet = d.querySelector('.gallerysheet__content');
+    sheet.innerHTML = P(`<?php if ( $imgs ) : foreach ( $imgs as $im ) : ?>${sheetItem(phpImage, "<?php echo $im['full'] ? 'gallerysheet__media--full' : ''; ?>")}<?php endforeach; else : ?>${sheet.innerHTML}<?php endif; ?>`);
+  }
+  templates['single-case_study.php'] = wrap(`<?php the_post(); ?>\n${html(d)}`, 'Страница кейса. Заголовок, подзаголовок (отрывок), текст (содержимое), поля кейса и картинки (ruban_case_images) из админки.');
 }
 
 // ---------- Контакты и страницы ----------
@@ -262,7 +226,7 @@ function newsArchive(d) {
   links(d);
   d.querySelector('h1').textContent = esc('get_the_title()');
   d.querySelector('.hero .excerpt').textContent = esc('get_the_excerpt()');
-  d.querySelector('.hero small').textContent = 'Legal';
+  d.querySelector('.hero small').textContent = 'Документы';
   d.querySelector('article.legal').innerHTML = P('<div class="legal__section legal__content"><?php the_content(); ?></div>');
   templates['page.php'] = wrap(`<?php the_post(); ?>\n${html(d)}`, 'Обычная страница (политики и др.): шапка как у программы + текст.');
   templates['index.php'] = templates['page.php'];

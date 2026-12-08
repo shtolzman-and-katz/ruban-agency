@@ -2749,6 +2749,17 @@ hgroup .primary + p.c-hgroup {
     aspect-ratio: var(--aspect-ratio);
   }
 }
+/* Картинки-обложки кейсов (горизонтальные 16:9) обрезаются под вертикальные пропорции карточки, как у Collins */
+@media (width >= 768px) {
+  .card img.card__cover.c-case-card {
+    aspect-ratio: var(--card-ratio, 0.75);
+    height: auto;
+  }
+}
+.flipbook .card img.c-flipbook {
+  aspect-ratio: 400 / 533;
+  object-fit: cover;
+}
 .card .comingsoon.c-case-card {
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -2803,7 +2814,7 @@ ul.c-programs-list {
       }
       &.c-programs-list:has(a:active):before {
         opacity: 1;
-        transform: scale(1);
+        transform: translateY(var(--thumb-y, 0px)) scale(1);
       }
     }
   }
@@ -2814,7 +2825,7 @@ ul.c-programs-list {
   }
   ul.c-programs-list:has(a:hover):before {
     opacity: 1;
-    transform: scale(1);
+    transform: translateY(var(--thumb-y, 0px)) scale(1);
   }
 }
 ul:has(a:focus-visible) .program.c-programs-list {
@@ -2822,7 +2833,7 @@ ul:has(a:focus-visible) .program.c-programs-list {
 }
 ul.c-programs-list:has(a:focus-visible):before {
   opacity: 1;
-  transform: scale(1);
+  transform: translateY(var(--thumb-y, 0px)) scale(1);
 }
 ul .program.c-programs-list:not(:last-of-type):after,
 ul.underline-last-child .program.c-programs-list:after {
@@ -2839,27 +2850,28 @@ ul.underline-last-child .program.c-programs-list:after {
   position: absolute;
   width: 100%;
 }
-@supports (position-anchor: --thumb) {
-  ul.c-programs-list:before {
-    content: "";
-    position-anchor: --thumb;
-    background-color: var(--color-foreground);
-    border-radius: var(--border-radius);
-    bottom: anchor(bottom);
-    box-shadow: 0 12px 31px #0000001f;
-    left: calc(anchor(left) - 0.5rem);
-    opacity: 0;
-    pointer-events: none;
-    position: absolute;
-    right: calc(anchor(right) - 0.5rem);
-    top: anchor(top);
-    transform: scaleX(1.01);
-    transition:
-      0.25s all var(--ease-out-cubic),
-      0.5s opacity ease;
-  }
+/* Плашка подсветки списка программ. Положение и высоту задаёт main.js (раздел 15)
+   через --thumb-y и --thumb-h: двигается transform, без пересчёта раскладки на каждом кадре. */
+ul.c-programs-list:before {
+  background-color: var(--color-foreground);
+  border-radius: var(--border-radius);
+  box-shadow: 0 12px 31px #0000001f;
+  content: "";
+  height: var(--thumb-h, 0px);
+  left: -0.5rem;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  right: -0.5rem;
+  top: 0;
+  transform: translateY(var(--thumb-y, 0px)) scaleX(1.01);
+  transition:
+    0.25s transform var(--ease-out-cubic),
+    0.25s height var(--ease-out-cubic),
+    0.5s opacity ease;
+  will-change: transform;
 }
-/* Вход в список извне: плашка встаёт на строку без пролёта, анимируется только прозрачность (main.js, раздел 15) */
+/* Вход в список извне: плашка встаёт на строку сразу, анимируется только прозрачность */
 ul.c-programs-list.thumb-jump:before {
   transition: 0.5s opacity ease;
 }
@@ -2881,13 +2893,8 @@ ul.c-programs-list.thumb-jump:before {
   transform: scaleX(1.01);
   transition: all 0.5s ease;
 }
-@supports (position-anchor: --thumb) {
-  .program.c-programs-list:before {
-    display: none;
-  }
-}
-.program.hover.c-programs-list {
-  anchor-name: --thumb;
+.program.c-programs-list:before {
+  display: none;
 }
 .program__title.c-programs-list {
   font: 400 var(--font-size-title-lg) / var(--line-height-title-lg)
@@ -2917,7 +2924,6 @@ ul.c-programs-list.thumb-jump:before {
   @if true {
     @media (any-pointer: coarse) {
       &.c-programs-list:has(a:active) {
-        anchor-name: --thumb;
         color: var(--color-background);
         opacity: 1 !important;
       }
@@ -2936,7 +2942,6 @@ ul.c-programs-list.thumb-jump:before {
 }
 @media (any-pointer: fine) {
   .program.c-programs-list:has(a:hover) {
-    anchor-name: --thumb;
     color: var(--color-background);
     opacity: 1 !important;
   }
@@ -2956,7 +2961,6 @@ ul.c-programs-list.thumb-jump:before {
   }
 }
 .program.c-programs-list:has(a:focus-visible) {
-  anchor-name: --thumb;
   color: var(--color-background);
   opacity: 1 !important;
 }

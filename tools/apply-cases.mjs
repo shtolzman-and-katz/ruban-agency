@@ -1,13 +1,16 @@
 // Переносит кейсы из wp-theme/ruban/inc/cases.json в статичный прототип:
-// полка на главной, страница «Кейсы» (полка и корешки), логотипы на странице программы,
+// полка на главной, страница «Кейсы», логотипы на странице программы,
 // страница кейса (заполняется кейсом SHOWCASE) и блок «Другие кейсы».
 // Запуск: node tools/apply-cases.mjs, затем npm run build && npm run theme
 import fs from 'fs';
 import { parseHTML } from 'linkedom';
+import { carouselAsset, exploreImg, sheetItem, coverImg, staticImage } from './case-markup.mjs';
 
 const SHOWCASE = 'golos-domokratiya';
 const cases = JSON.parse(fs.readFileSync('wp-theme/ruban/inc/cases.json', 'utf8'));
 const href = (c) => `/case-studies/${c.slug}/`;
+const imgs = (c) => (c.images || []).map((i) => staticImage(c.slug, i));
+const cover = (c) => imgs(c)[0]?.src;
 const intro = (c, n = 220) => { const t = c.content.join(' '); return t.length <= n ? t : t.slice(0, n).trimEnd() + '...'; };
 
 function edit(file, fn) {
@@ -20,6 +23,7 @@ function edit(file, fn) {
 
 // Оставить n копий: лишние удалить, недостающие склонировать с последнего
 function fit(items, n) {
+  if (!items.length) return [];
   items.slice(n).forEach((el) => el.remove());
   const out = items.slice(0, n);
   while (out.length < n) { const c = out[out.length - 1].cloneNode(true); out[out.length - 1].after(c); out.push(c); }
@@ -32,6 +36,8 @@ function card(el, c) {
   const a = el.querySelector('a');
   a.setAttribute('href', href(c));
   a.querySelector('span').textContent = c.title;
+  const ph = el.querySelector('.card__cover');
+  if (ph && cover(c)) ph.outerHTML = coverImg(cover(c), 'card__cover c-case-card');
 }
 
 edit('static/src/pages/home.html', (d) => {
@@ -50,15 +56,6 @@ edit('static/src/pages/cases.html', (d) => {
     }
     el.setAttribute('style', `--index:${i};--card-ratio:${ratios[i % 3]};`);
     card(el, cases[i]);
-  });
-  fit([...d.querySelectorAll('.spines > .spine-wrapper')], cases.length).forEach((el, i) => {
-    const c = cases[i];
-    const st = el.getAttribute('style').replace(/--color:[^;]*;/, `--color: ${c.spine_color};`).replace(/--contrastColor:[^;]*;/, `--contrastColor: ${c.spine_text_color};`).replace(/--index:[^;]*;/, `--index: ${i};`);
-    el.setAttribute('style', st);
-    const a = el.querySelector('a');
-    a.setAttribute('href', href(c));
-    a.setAttribute('aria-label', `Открыть проект ${c.title}`);
-    a.querySelector('.spine__title').textContent = c.title;
   });
 });
 
@@ -122,7 +119,21 @@ edit('static/src/pages/case.html', (d) => {
   const slides = fit([...d.querySelectorAll('.flipbook .slide')], others.length);
   slides.forEach((s, i) => { const a = s.querySelector('a'); a.setAttribute('href', href(others[i])); a.querySelector('p').textContent = others[i].title; });
   const stack = fit([...d.querySelectorAll('.flipbook .stack .card')], others.length);
-  stack.forEach((s, i) => { s.querySelector('.card__title').textContent = others[i].title; });
+  stack.forEach((s, i) => {
+    s.querySelector('.card__title').textContent = others[i].title;
+    const box = s.querySelector('.card__cover');
+    if (box && cover(others[i])) box.innerHTML = coverImg(cover(others[i]), 'c-flipbook');
+  });
+  // Галерея: лента, карточка «Открыть галерею», шторка
+  const g = imgs(c);
+  if (g.length) {
+    const assets = [...d.querySelectorAll('section.gallery .carousel > .asset')];
+    assets[0].insertAdjacentHTML('beforebegin', g.slice(0, 4).map(carouselAsset).join(''));
+    assets.forEach((a) => a.remove());
+    const stackEl = d.querySelector('.explore-gallery__stack');
+    stackEl.innerHTML = [4, 5, 6].map((k) => exploreImg(g[k % g.length])).join('');
+    d.querySelector('.gallerysheet__content').innerHTML = g.map((im) => sheetItem(im, im.full ? 'gallerysheet__media--full' : '')).join('');
+  }
   return `<!-- title: ${c.title} | theme: light | route: ${href(c)} -->\n`;
 });
 

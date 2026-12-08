@@ -10,6 +10,7 @@
   },
   "devDependencies": {
     "@wp-now/wp-now": "^0.1.0",
-    "linkedom": "^0.18.15"
+    "linkedom": "^0.18.15",
+    "playwright": "^1.65.2"
   }
 }

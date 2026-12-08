@@ -1,7 +1,7 @@
 <?php
 /**
  * Первичная настройка при активации темы: страницы, чтение, постоянные ссылки,
- * демо-контент из копии Collins (по одной записи каждого типа).
+ * демо-программы. Кейсы создаёт inc/cases.php.
  * Повторно не выполняется: флаг в опции ruban_setup_done.
  */
 
@@ -37,7 +37,6 @@ function ruban_setup(): void {
 	};
 
 	$home = $page( 'Главная', 'home' );
-	$news = $page( 'Искусство и культура', 'news' );
 	$page( 'Контакты', 'contacts' );
 	$page( 'Политика конфиденциальности', 'privacy', '<p>Текст-заглушка. Замените его финальной редакцией, согласованной с юристом.</p>', 'Последнее обновление: декабрь 2026.' );
 	$page( 'Политика обработки персональных данных', 'personal-data', '<p>Текст-заглушка. Замените его финальной редакцией, согласованной с юристом.</p>', 'Согласие и правила обработки персональных данных.' );
@@ -53,13 +52,12 @@ function ruban_setup(): void {
 	update_option( 'blogname', 'RUBAN' );
 	update_option( 'show_on_front', 'page' );
 	update_option( 'page_on_front', $home );
-	update_option( 'page_for_posts', $news );
-	update_option( 'permalink_structure', '/news/%postname%/' );
+	update_option( 'permalink_structure', '/%postname%/' );
 
 	// Демо-записи, чтобы шаблоны не были пустыми
 	if ( ! get_posts( array( 'post_type' => 'program', 'numberposts' => 1, 'post_status' => 'any' ) ) ) {
 		$programs = array(
-			array( 'Обновление бренда', 'brand-refresh', 'Оставайтесь актуальными. Оставайтесь ценными.', 'Если бренд постепенно теряет актуальность, это стоит вам 1–3% доли рынка каждый год. Программа «Обновление бренда» останавливает угасание. Мы находим то, что всё ещё откликается, убираем лишнее и развиваем бренд, чтобы вернуть ему отличие и желанность.' ),
+			array( 'Обновление бренда', 'brand-refresh', 'Оставайтесь актуальными. Оставайтесь ценными.', 'Если бренд постепенно теряет актуальность, это стоит вам 1–3% доли рынка каждый год. Программа «Обновление бренда» останавливает угасание. Я нахожу то, что всё ещё откликается, убираю лишнее и развиваю бренд, чтобы вернуть ему отличие и желанность.' ),
 			array( 'Репозиционирование', 'reposition', 'Станьте единственными в своём роде.', '' ),
 			array( 'Экспансия', 'expansion', 'Выходите на новые рынки с преимуществом.', '' ),
 			array( 'Разворот', 'turnaround', 'Сделайте следующий шаг поворотным.', '' ),
@@ -69,18 +67,24 @@ function ruban_setup(): void {
 		}
 	}
 	// Кейсы создаёт inc/cases.php
-	if ( ! get_posts( array( 'post_type' => 'post', 'name' => 'red-hot-x-collins', 'numberposts' => 1 ) ) ) {
-		$cat = wp_insert_term( 'Коллаборации', 'category', array( 'description' => 'Создаём новые взгляды вместе с институциями культуры', 'slug' => 'collaborations' ) );
-		wp_insert_post( array(
-			'post_type'     => 'post',
-			'post_status'   => 'publish',
-			'post_title'    => 'Red Hot x COLLINS',
-			'post_name'     => 'red-hot-x-collins',
-			'post_content'  => '<p>36 лет назад Red Hot Organization выпустила альбом, чтобы бороться с разрастающейся эпидемией СПИДа. С тех пор вышло 30 альбомов, и они продолжают.</p>',
-			'post_category' => is_wp_error( $cat ) ? array() : array( $cat['term_id'] ),
-		) );
-	}
-
 	update_option( 'ruban_setup_done', 1 );
 	flush_rewrite_rules();
 }
+
+// Раздел «Искусство и культура» (новости) убран с сайта: страница новостей и демо-статья уходят в корзину.
+// Выполняется один раз (флаг ruban_no_news_v1).
+add_action( 'init', function () {
+	if ( get_option( 'ruban_no_news_v1' ) ) {
+		return;
+	}
+	$news = get_page_by_path( 'news' );
+	if ( $news ) {
+		wp_trash_post( $news->ID );
+	}
+	$post = get_page_by_path( 'red-hot-x-collins', OBJECT, 'post' );
+	if ( $post ) {
+		wp_trash_post( $post->ID );
+	}
+	update_option( 'page_for_posts', 0 );
+	update_option( 'ruban_no_news_v1', 1 );
+}, 21 );

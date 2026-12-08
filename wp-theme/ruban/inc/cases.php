@@ -1,15 +1,19 @@
 <?php
 /**
- * Кейсы агентства с shik.agency: Шермонт, Голос, Голос Домократии, УГМК-Застройщик, Theatrum, Заповедник.
- * Данные лежат в inc/cases.json (тот же файл использует статичный прототип).
- * Создаются один раз (флаг ruban_cases_v2). Прежние демо-кейсы (Red Wing и заглушки) уходят в корзину.
- * Дальше кейсы правятся в админке, файл больше не читается.
+ * Кейсы с shik.agency: Шермонт, Голос, Голос Домократии, УГМК-Застройщик, Theatrum, Заповедник.
+ * Данные лежат в inc/cases.json (тот же файл использует статичный прототип), картинки — в assets/img/cases/<slug>/.
+ *
+ * При смене версии данных (RUBAN_CASES_VERSION) кейсы создаются или обновляются из файла один раз.
+ * Прежние демо-кейсы (Red Wing и заглушки) уходят в корзину.
+ * Когда кейсы начнут править в админке, версию больше не поднимайте: обновление перезапишет правки.
  */
 
 defined( 'ABSPATH' ) || exit;
 
+const RUBAN_CASES_VERSION = 3;
+
 add_action( 'init', function () {
-	if ( get_option( 'ruban_cases_v2' ) || ! post_type_exists( 'case_study' ) ) {
+	if ( (int) get_option( 'ruban_cases_version' ) >= RUBAN_CASES_VERSION || ! post_type_exists( 'case_study' ) ) {
 		return;
 	}
 
@@ -22,10 +26,7 @@ add_action( 'init', function () {
 
 	$cases = json_decode( (string) file_get_contents( __DIR__ . '/cases.json' ), true );
 	foreach ( (array) $cases as $i => $c ) {
-		if ( get_page_by_path( $c['slug'], OBJECT, 'case_study' ) ) {
-			continue;
-		}
-		wp_insert_post( array(
+		$data = array(
 			'post_type'    => 'case_study',
 			'post_status'  => 'publish',
 			'post_title'   => $c['title'],
@@ -44,8 +45,24 @@ add_action( 'init', function () {
 				// Результаты: строка «Цифра | Заголовок | Пояснение»
 				'case_results'     => implode( "\n", array_map( fn( $r ) => implode( ' | ', $r ), $c['results'] ) ),
 			),
+		);
+		$existing = get_page_by_path( $c['slug'], OBJECT, 'case_study' );
+		if ( $existing ) {
+			$data['ID'] = $existing->ID;
+			wp_update_post( $data );
+		} else {
+			wp_insert_post( $data );
+		}
+	}
+
+	// Текст демо-программы от первого лица
+	$refresh = get_page_by_path( 'brand-refresh', OBJECT, 'program' );
+	if ( $refresh && false !== strpos( $refresh->post_content, 'Мы находим' ) ) {
+		wp_update_post( array(
+			'ID'           => $refresh->ID,
+			'post_content' => str_replace( 'Мы находим то, что всё ещё откликается, убираем лишнее и развиваем бренд', 'Я нахожу то, что всё ещё откликается, убираю лишнее и развиваю бренд', $refresh->post_content ),
 		) );
 	}
 
-	update_option( 'ruban_cases_v2', 1 );
+	update_option( 'ruban_cases_version', RUBAN_CASES_VERSION );
 }, 25 );
