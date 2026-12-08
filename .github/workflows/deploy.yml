@@ -1,0 +1,32 @@
+# Деплой темы WordPress на хостинг рег.ру при пуше в main.
+# Секреты репозитория (Settings → Secrets and variables → Actions):
+#   FTP_SERVER     — FTP-сервер рег.ру, например server123.hosting.reg.ru
+#   FTP_USERNAME   — логин FTP
+#   FTP_PASSWORD   — пароль FTP
+#   FTP_THEME_DIR  — путь к теме на сервере, например /www/ruban.agency/wp-content/themes/ruban/
+name: Deploy theme to reg.ru
+
+on:
+  push:
+    branches: [main]
+    paths: ['wp-theme/ruban/**', '.github/workflows/deploy.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload theme over FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./wp-theme/ruban/
+          server-dir: ${{ secrets.FTP_THEME_DIR }}

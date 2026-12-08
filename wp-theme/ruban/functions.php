@@ -1,0 +1,132 @@
+<?php
+/**
+ * Тема Ruban: подключение ассетов, типы записей, служебные функции.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'RUBAN_VERSION', '0.1.0' );
+
+require_once __DIR__ . '/inc/post-types.php';
+require_once __DIR__ . '/inc/setup.php';
+
+/* ---------------------------------------------------------------------------
+ * Поддержка возможностей WordPress
+ * ------------------------------------------------------------------------- */
+add_action( 'after_setup_theme', function () {
+	add_theme_support( 'title-tag' );
+	add_theme_support( 'post-thumbnails' );
+	add_theme_support( 'html5', array( 'search-form', 'gallery', 'caption', 'style', 'script' ) );
+	add_post_type_support( 'page', 'excerpt' );
+} );
+
+/* ---------------------------------------------------------------------------
+ * Стили и скрипты. Шрифты лежат в теме: без Google CDN, данные посетителей не уходят третьим лицам.
+ * ------------------------------------------------------------------------- */
+add_action( 'wp_enqueue_scripts', function () {
+	$uri = get_template_directory_uri() . '/assets';
+	$dir = get_template_directory() . '/assets';
+	$ver = fn( $f ) => RUBAN_VERSION . '.' . filemtime( "$dir/$f" );
+
+	wp_enqueue_style( 'ruban-fonts', "$uri/css/fonts.css", array(), $ver( 'css/fonts.css' ) );
+	wp_enqueue_style( 'ruban-main', "$uri/css/main.css", array( 'ruban-fonts' ), $ver( 'css/main.css' ) );
+	wp_enqueue_script( 'ruban-main', "$uri/js/main.js", array(), $ver( 'js/main.js' ), array( 'strategy' => 'defer', 'in_footer' => false ) );
+
+	// Стили блоков Гутенберга на фронте не нужны: вёрстка своя.
+	wp_dequeue_style( 'wp-block-library' );
+	wp_dequeue_style( 'global-styles' );
+	wp_dequeue_style( 'classic-theme-styles' );
+}, 20 );
+
+add_action( 'wp_head', function () {
+	$uri = get_template_directory_uri() . '/assets/fonts';
+	printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( "$uri/spectral-normal-latin.woff2" ) );
+	printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( "$uri/inter-normal-latin.woff2" ) );
+}, 1 );
+
+// Убираем лишнее из <head>
+remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+remove_action( 'wp_print_styles', 'print_emoji_styles' );
+remove_action( 'wp_head', 'wp_generator' );
+
+/* ---------------------------------------------------------------------------
+ * Тема страницы (светлая/тёмная), как у Collins: задаётся на <html>.
+ * ------------------------------------------------------------------------- */
+function ruban_page_theme(): string {
+	if ( is_front_page() || is_singular( array( 'program', 'case_study', 'post' ) ) || is_page() || is_home() ) {
+		return 'light';
+	}
+	if ( is_post_type_archive( 'program' ) ) {
+		return 'light';
+	}
+	if ( is_post_type_archive( 'case_study' ) ) {
+		return 'dark';
+	}
+	return 'light';
+}
+
+function ruban_theme_vars( string $theme ): string {
+	$themes = array(
+		'light' => '--color-background: #f8f8f7; --color-foreground: #140700; --color-key: light; --color-mid: #5e5855; --color-html: #f8f8f7;',
+		'dark'  => '--color-background: #140700; --color-foreground: #f8f8f7; --color-key: dark; --color-mid: #d0d0c8; --color-html: #140700;',
+		'alt'   => '--color-background: #ffffff; --color-foreground: #000000; --color-key: alt; --color-mid: #5e5855; --color-html: #ffffff;',
+	);
+	return $themes[ $theme ] ?? $themes['light'];
+}
+
+/* ---------------------------------------------------------------------------
+ * Подсветка текущего раздела в меню и подвале (router-link-exact-active у Collins)
+ * ------------------------------------------------------------------------- */
+function ruban_active_class( string $path ): void {
+	$current = trailingslashit( wp_parse_url( home_url( add_query_arg( array() ) ), PHP_URL_PATH ) ?: '/' );
+	$target  = trailingslashit( wp_parse_url( home_url( $path ), PHP_URL_PATH ) ?: '/' );
+	if ( $current === $target ) {
+		echo 'router-link-exact-active';
+	}
+}
+
+/* ---------------------------------------------------------------------------
+ * Служебные функции для шаблонов
+ * ------------------------------------------------------------------------- */
+
+// Значение произвольного поля текущей записи с запасным значением
+function ruban_meta( string $key, string $default = '' ): string {
+	$v = get_post_meta( get_the_ID(), $key, true );
+	return '' !== $v ? (string) $v : $default;
+}
+
+// Пропорции карточек кейсов чередуются, как в ленте Collins
+function ruban_card_ratio( int $i ): string {
+	$ratios = array( '0.6666666666666666', '0.75', '0.8' );
+	return $ratios[ $i % 3 ];
+}
+
+// Ширина «корешка» кейса: у Collins задаётся вручную для каждого кейса
+function ruban_spine_width( int $i, bool $mobile = false ): string {
+	$custom = get_post_meta( get_the_ID(), $mobile ? 'spine_width_mobile' : 'spine_width', true );
+	if ( $custom ) {
+		return $custom;
+	}
+	$desktop = array( 100, 84, 78, 96, 88, 72, 92, 80 );
+	$w       = $desktop[ $i % count( $desktop ) ];
+	return ( $mobile ? min( 100, $w + 10 ) : $w ) . '%';
+}
+
+// Короткий вводный текст из содержимого (как обрезанный текст в карточке кейса у Collins)
+function ruban_intro( string $content, int $chars = 220 ): string {
+	$text = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( strip_shortcodes( $content ) ) ) );
+	if ( mb_strlen( $text ) <= $chars ) {
+		return $text;
+	}
+	return rtrim( mb_substr( $text, 0, $chars ) ) . '...';
+}
+
+// Заголовки архивов во вкладке браузера (в админке типы записей подписаны по-русски)
+add_filter( 'document_title_parts', function ( $parts ) {
+	if ( is_post_type_archive( 'program' ) ) {
+		$parts['title'] = 'Programs';
+	} elseif ( is_post_type_archive( 'case_study' ) ) {
+		$parts['title'] = 'Case Studies';
+	}
+	return $parts;
+} );
