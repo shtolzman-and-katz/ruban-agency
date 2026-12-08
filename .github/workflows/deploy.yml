@@ -19,9 +19,17 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      HAS_FTP: ${{ secrets.FTP_SERVER != '' }}
     steps:
+      # Пока секреты FTP не добавлены, деплой пропускается без ошибки
+      - name: Check FTP secrets
+        if: env.HAS_FTP != 'true'
+        run: echo "FTP secrets are not set, deploy skipped"
       - uses: actions/checkout@v4
+        if: env.HAS_FTP == 'true'
       - name: Upload theme over FTP
+        if: env.HAS_FTP == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
