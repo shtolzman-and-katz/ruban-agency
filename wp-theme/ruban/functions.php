@@ -10,6 +10,7 @@ define( 'RUBAN_VERSION', '0.1.0' );
 require_once __DIR__ . '/inc/post-types.php';
 require_once __DIR__ . '/inc/setup.php';
 require_once __DIR__ . '/inc/cases.php';
+require_once __DIR__ . '/inc/services.php';
 
 /* ---------------------------------------------------------------------------
  * Поддержка возможностей WordPress
@@ -125,7 +126,7 @@ function ruban_intro( string $content, int $chars = 220 ): string {
 // Заголовки архивов во вкладке браузера
 add_filter( 'document_title_parts', function ( $parts ) {
 	if ( is_post_type_archive( 'program' ) ) {
-		$parts['title'] = 'Программы';
+		$parts['title'] = 'Услуги';
 	} elseif ( is_post_type_archive( 'case_study' ) ) {
 		$parts['title'] = 'Кейсы';
 	}

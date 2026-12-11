@@ -83,7 +83,7 @@ const wrap = (inner, extra = '') => `<?php\n/**\n * ${extra}\n * Сгенери�
   const d = dom(body('pages/home.html'));
   links(d);
   loop([...d.querySelectorAll('section.programs .programs-list li')], {
-    query: "$q = new WP_Query( array( 'post_type' => 'program', 'posts_per_page' => 4, 'orderby' => 'menu_order', 'order' => 'ASC' ) );",
+    query: "$q = new WP_Query( array( 'post_type' => 'program', 'posts_per_page' => -1, 'orderby' => 'menu_order', 'order' => 'ASC' ) );",
     setup: programItem,
   });
   loop([...d.querySelectorAll('section.case-studies .card.case-study-card')], {
@@ -101,7 +101,7 @@ const wrap = (inner, extra = '') => `<?php\n/**\n * ${extra}\n * Сгенери�
     query: "$q = new WP_Query( array( 'post_type' => 'program', 'posts_per_page' => -1, 'orderby' => 'menu_order', 'order' => 'ASC' ) );",
     setup: programItem,
   });
-  templates['archive-program.php'] = wrap(html(d), 'Архив программ (услуг): /programs/');
+  templates['archive-program.php'] = wrap(html(d), 'Все услуги: /uslugi/');
 }
 
 // ---------- Программа (услуга) ----------
@@ -112,11 +112,51 @@ const wrap = (inner, extra = '') => `<?php\n/**\n * ${extra}\n * Сгенери�
   d.querySelector('.hero .excerpt').textContent = esc('get_the_excerpt()');
   const fill = d.querySelector('.meta-story-grid .text-scroll-fill span');
   if (fill) fill.textContent = esc('wp_strip_all_tags( get_the_content() )');
+
+  // ---- Блоки услуги из inc/services.json (ruban_service_list) ----
+  // «Для чего»: строки из поля for; добавляем «Срок» и «Стоимость», если заданы
+  const forDl = [...d.querySelectorAll('.meta dl')].find((dl) => dl.querySelector('dt')?.textContent.trim() === 'Для чего');
+  if (forDl) {
+    const dds = [...forDl.querySelectorAll('dd')];
+    const ddCls = dds[0].getAttribute('class') || '';
+    const dtCls = forDl.querySelector('dt').getAttribute('class') || '';
+    dds.forEach((x) => x.remove());
+    forDl.append(P(`<?php foreach ( ruban_service_list( 'for' ) as $it ) : ?><dd class="${ddCls}"><?php echo esc_html( $it ); ?></dd><?php endforeach; ?>`));
+    forDl.after(P(`<?php $svc = ruban_service(); foreach ( array( 'term' => 'Срок', 'price' => 'Стоимость' ) as $k => $label ) : if ( ! empty( $svc[ $k ] ) ) : ?><dl class="${forDl.getAttribute('class') || ''}"><dt class="${dtCls}"><?php echo esc_html( $label ); ?></dt><dd class="${ddCls}"><?php echo esc_html( $svc[ $k ] ); ?></dd></dl><?php endif; endforeach; ?>`));
+  }
+  // Секции features: первая — «Состав работ», вторая — «Типичные задачи»; третья (новая) — FAQ
+  const featureSecs = [...d.querySelectorAll('section.c-features')];
+  const fillFeatures = (sec, key, title, sub, qa = false) => {
+    sec.querySelector('h2').textContent = title;
+    sec.querySelector('hgroup p').innerHTML = sub;
+    const items = [...sec.querySelectorAll('dl > div')];
+    const tpl = items[0];
+    items.slice(1).forEach((x) => x.remove());
+    tpl.querySelector('dt').textContent = esc(qa ? "$it['q']" : "$it['t']");
+    tpl.querySelector('dd').textContent = esc(qa ? "$it['a']" : "$it['d']");
+    tpl.before(P(`<?php foreach ( ruban_service_list( '${key}' ) as $it ) : ?>`));
+    tpl.after(P('<?php endforeach; ?>'));
+    sec.before(P(`<?php if ( ruban_service_list( '${key}' ) ) : ?>`));
+    sec.after(P('<?php endif; ?>'));
+  };
+  if (featureSecs.length >= 2) {
+    const faq = featureSecs[1].cloneNode(true);
+    faq.querySelector('.features').setAttribute('theme', 'light');
+    featureSecs[1].after(faq);
+    fillFeatures(featureSecs[0], 'features', 'Что входит в работу', 'Состав работ настраиваю под задачу и бюджет.');
+    fillFeatures(featureSecs[1], 'challenges', 'С какими задачами приходят', 'Если узнаёте свою ситуацию, обсудим проект.');
+    fillFeatures(faq, 'faq', 'Частые вопросы', `Не нашли ответ? <a href="${P("<?php echo esc_url( home_url( '/contacts/' ) ); ?>")}">Напишите мне</a>.`, true);
+  }
+  // Блок «Результаты» с выдуманными цифрами убираем: выводим только если в услуге есть поле results
+  d.querySelector('section.impact')?.remove();
+  const explore = d.querySelector('section.explore-programs h2');
+  if (explore) explore.textContent = 'Другие услуги';
+
   loop([...d.querySelectorAll('section.explore-programs li.program')], {
     query: "$q = new WP_Query( array( 'post_type' => 'program', 'posts_per_page' => -1, 'post__not_in' => array( get_the_ID() ), 'orderby' => 'menu_order', 'order' => 'ASC' ) );",
     setup: programItem,
   });
-  templates['single-program.php'] = wrap(`<?php the_post(); ?>\n${html(d)}`, 'Страница программы (услуги). Заголовок, подзаголовок (отрывок) и вводный текст (содержимое) из админки; блоки Impact, Features, Challenges пока статичные.');
+  templates['single-program.php'] = wrap(`<?php the_post(); ?>\n${html(d)}`, 'Страница услуги. Заголовок, подзаголовок (отрывок) и вводный текст (содержимое) из админки; «Для чего», состав работ, задачи, FAQ, срок и цена — из inc/services.json.');
 }
 
 // ---------- Все кейсы ----------
