@@ -8,15 +8,15 @@ defined( 'ABSPATH' ) || exit;
 add_action( 'init', function () {
 	register_post_type( 'program', array(
 		'labels'       => array(
-			'name'          => 'Программы',
-			'singular_name' => 'Программа',
-			'add_new_item'  => 'Добавить программу',
-			'edit_item'     => 'Редактировать программу',
-			'menu_name'     => 'Программы (услуги)',
+			'name'          => 'Услуги',
+			'singular_name' => 'Услуга',
+			'add_new_item'  => 'Добавить услугу',
+			'edit_item'     => 'Редактировать услугу',
+			'menu_name'     => 'Услуги',
 		),
 		'public'       => true,
-		'has_archive'  => 'programs',
-		'rewrite'      => array( 'slug' => 'programs', 'with_front' => false ),
+		'has_archive'  => 'uslugi',
+		'rewrite'      => array( 'slug' => 'uslugi', 'with_front' => false ),
 		'menu_icon'    => 'dashicons-portfolio',
 		'menu_position' => 5,
 		'supports'     => array( 'title', 'editor', 'excerpt', 'thumbnail', 'page-attributes', 'custom-fields' ),

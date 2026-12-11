@@ -54,18 +54,7 @@ function ruban_setup(): void {
 	update_option( 'page_on_front', $home );
 	update_option( 'permalink_structure', '/%postname%/' );
 
-	// Демо-записи, чтобы шаблоны не были пустыми
-	if ( ! get_posts( array( 'post_type' => 'program', 'numberposts' => 1, 'post_status' => 'any' ) ) ) {
-		$programs = array(
-			array( 'Обновление бренда', 'brand-refresh', 'Оставайтесь актуальными. Оставайтесь ценными.', 'Если бренд постепенно теряет актуальность, это стоит вам 1–3% доли рынка каждый год. Программа «Обновление бренда» останавливает угасание. Я нахожу то, что всё ещё откликается, убираю лишнее и развиваю бренд, чтобы вернуть ему отличие и желанность.' ),
-			array( 'Репозиционирование', 'reposition', 'Станьте единственными в своём роде.', '' ),
-			array( 'Экспансия', 'expansion', 'Выходите на новые рынки с преимуществом.', '' ),
-			array( 'Разворот', 'turnaround', 'Сделайте следующий шаг поворотным.', '' ),
-		);
-		foreach ( $programs as $i => $p ) {
-			wp_insert_post( array( 'post_type' => 'program', 'post_status' => 'publish', 'post_title' => $p[0], 'post_name' => $p[1], 'post_excerpt' => $p[2], 'post_content' => $p[3], 'menu_order' => $i ) );
-		}
-	}
+	// Услуги создаёт inc/services.php из inc/services.json
 	// Кейсы создаёт inc/cases.php
 	update_option( 'ruban_setup_done', 1 );
 	flush_rewrite_rules();
